@@ -31,6 +31,20 @@ jobs:
       - name: Build Storybook
         run: npm run build-storybook
 
+      - name: Install Chromium
+        run: npm run playwright -- install --with-deps chromium
+
+      - name: Run Storybook interaction tests
+        shell: bash
+        run: |
+          npm run storybook:serve &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          npm run storybook:wait
+          npm run test-storybook:ci -- --url http://127.0.0.1:6006
+        env:
+          CI: true
+
       - name: Upload Storybook Artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
