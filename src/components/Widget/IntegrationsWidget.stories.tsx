@@ -62,7 +62,7 @@ const graphqlHandler = (cloudSources: unknown[], redHatSources: unknown[]) =>
   });
 
 const integrationsHandler = (integrations: { type: string; sub_type?: string }[]) =>
-  http.get('/api/integrations/v1.0/endpoints', () => HttpResponse.json({ data: integrations }));
+  http.get('/api/integrations/v3.0/endpoints', () => HttpResponse.json({ data: integrations }));
 
 const rbacHandler = http.get('/api/rbac/v2/workspaces', () =>
   HttpResponse.json({ data: [{ id: 'mock-workspace-id', type: 'default', name: 'Default' }] }),

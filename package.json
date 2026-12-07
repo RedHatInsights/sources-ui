@@ -26,6 +26,8 @@
     "@redhat-cloud-services/frontend-components": "^7.7.1",
     "@redhat-cloud-services/frontend-components-notifications": "^6.9.1",
     "@redhat-cloud-services/frontend-components-utilities": "^7.4.0",
+    "@redhat-cloud-services/integrations-client": "^7.0.3",
+    "@redhat-cloud-services/javascript-clients-shared": "2.0.5",
     "@sentry/minimal": "6.19.7",
     "@unleash/proxy-client-react": "^4.5.2",
     "awesome-debounce-promise": "^2.1.0",
