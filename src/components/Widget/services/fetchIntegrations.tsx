@@ -6,7 +6,7 @@ import {
 } from '@redhat-cloud-services/frontend-components-utilities/interceptors';
 import getEndpoints from '@redhat-cloud-services/integrations-client/v3/EndpointResourceV3GetEndpoints';
 import type { EndpointPage } from '@redhat-cloud-services/integrations-client/v3/types';
-import { APIFactory } from '@redhat-cloud-services/javascript-clients-shared/dist/utils';
+import { APIFactory as apiFactory } from '@redhat-cloud-services/javascript-clients-shared/dist/utils';
 
 export interface Integration {
   type: string;
@@ -20,18 +20,16 @@ axiosInstance.interceptors.response.use(responseDataInterceptor);
 axiosInstance.interceptors.response.use(null, interceptor500);
 axiosInstance.interceptors.response.use(null, errorInterceptor);
 
-const integrationsApi = APIFactory(
-  INTEGRATIONS_API_BASE,
-  { getEndpoints },
-  { axios: axiosInstance }
-);
+const integrationsApi = apiFactory(INTEGRATIONS_API_BASE, { getEndpoints }, { axios: axiosInstance });
 
 export const fetchIntegrations = async (): Promise<{
   counts: { [key: string]: number };
 } | null> => {
   try {
     // responseDataInterceptor unwraps the axios response, so the result is EndpointPage at runtime
-    const { data } = (await integrationsApi.getEndpoints({ type: ['ansible', 'webhook', 'camel', 'pagerduty'] })) as unknown as EndpointPage;
+    const { data } = (await integrationsApi.getEndpoints({
+      type: ['ansible', 'webhook', 'camel', 'pagerduty'],
+    })) as unknown as EndpointPage;
 
     const validCamelSubTypes = ['teams', 'google_chat', 'slack', 'servicenow', 'splunk'];
 
