@@ -18,5 +18,7 @@ module.exports = {
     '\\.(css|scss)$': 'identity-obj-proxy',
     '^uuid$': require.resolve('uuid'),
   },
-  transformIgnorePatterns: ['<rootDir>/node_modules/(?!@openshift|lodash-es|@patternfly/react-icons|@patternfly/react-core|@patternfly/react-tokens|@patternfly/react-data-view).+(js|jsx)$'],
+  transformIgnorePatterns: [
+    '<rootDir>/node_modules/(?!@openshift|lodash-es|@patternfly/react-icons|@patternfly/react-core|@patternfly/react-tokens|@patternfly/react-data-view|sanitize-html|htmlparser2|parse5|dom-serializer|domutils|domhandler|entities|css-select|whatwg-encoding|whatwg-url|ws|encoding-sniffer).+(js|jsx)$',
+  ],
 };
