@@ -109,7 +109,12 @@ describe('<RecommendedServices />', () => {
         await user.click(screen.getByLabelText('Close'));
       });
 
-      expect(() => screen.getByRole('dialog')).toThrow();
+      // PF6 keeps the modal mounted until its fade-out animation completes;
+      // jsdom never fires animation events, so signal completion explicitly.
+      // PF6 keeps the modal mounted until the backdrop's close transition ends
+      // (with a built-in fallback timeout); jsdom never runs the transition, so
+      // wait for the fallback to unmount the dialog.
+      await waitFor(() => expect(() => screen.getByRole('dialog')).toThrow());
     });
 
     it('change perPage', async () => {
