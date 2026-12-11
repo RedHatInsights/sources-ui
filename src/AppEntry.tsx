@@ -1,5 +1,6 @@
 import React from 'react';
-import { IntlMessagesProvider, useChromeLocale } from './i18n';
+import { useChromeLocale } from '@redhat-cloud-services/frontend-components/useChromeLocale';
+import { IntlMessagesProvider } from './i18n';
 import { Provider } from 'react-redux';
 import { AccessCheck } from '@project-kessel/react-kessel-access-check';
 
@@ -14,7 +15,7 @@ if (!store) {
 }
 
 const AppEntry = () => {
-  const locale = useChromeLocale();
+  const locale = useChromeLocale() ?? 'en';
 
   return (
     <Provider store={store}>
