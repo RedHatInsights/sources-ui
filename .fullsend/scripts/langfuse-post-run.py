@@ -624,7 +624,7 @@ def sync_eval_measurements(artifacts_dir, env, context, dry_run=False):
                                 "id": score_id(tid, name, version, "label", row_ordinal, attempt),
                                 "traceId": tid,
                                 "name": f"{name}_label",
-                                "stringValue": str(label),
+                                "value": str(label),
                                 "dataType": "CATEGORICAL",
                                 "comment": explanation,
                             }
