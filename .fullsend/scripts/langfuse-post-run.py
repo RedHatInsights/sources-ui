@@ -531,7 +531,10 @@ def derive_scores_url(env):
     if endpoint:
         _validate_endpoint_url(endpoint)
         url = urllib.parse.urlsplit(endpoint)
-        return _validate_endpoint_url(f"{url.scheme}://{url.netloc}/api/public/scores")
+        prefix = url.path.split("/api/public/otel", 1)[0].rstrip("/") if "/api/public/otel" in url.path else ""
+        if prefix and not prefix.startswith("/"):
+            prefix = f"/{prefix}"
+        return _validate_endpoint_url(f"{url.scheme}://{url.netloc}{prefix}/api/public/scores")
     host = (env.get("UIE_FULLSEND_LANGFUSE_HOST") or env.get("LANGFUSE_HOST") or "").strip()
     if host:
         return _validate_endpoint_url(f"{host.rstrip('/')}/api/public/scores")
