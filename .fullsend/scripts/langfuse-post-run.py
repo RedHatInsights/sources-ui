@@ -258,23 +258,6 @@ def read_spans(path):
 
 def build_payload(path, context):
     spans = read_spans(path)
-    # Detect agent spans: invoke_agent operation or name starting with agent:
-    agent_spans = []
-    model_spans = []
-    root_span = None
-
-    for span in spans:
-        attrs = attributes(span.get("attributes"))
-        op_name = attrs.get("gen_ai.operation.name")
-        model = attrs.get("gen_ai.request.model")
-        span_name = span.get("name", "")
-        if op_name == "invoke_agent" or span_name.startswith("agent:"):
-            agent_spans.append(span)
-        elif model:
-            model_spans.append(span)
-        if not root_span and not span.get("parentSpanId"):
-            root_span = span
-
     # Fullsend emits a root "run" span and a child "agent" span, both tagged invoke_agent.
     # Only the innermost belongs to a generation; counting both also suppresses the metrics
     # fallback below, costing cost precision (FRFLY-755). Keyed on (traceId, spanId) so a
@@ -283,8 +266,43 @@ def build_payload(path, context):
         parents = {(s.get("traceId"), s.get("parentSpanId")) for s in target_list if s.get("parentSpanId")}
         return [s for s in target_list if (s.get("traceId"), s.get("spanId")) not in parents]
 
-    candidates = innermost(agent_spans) if agent_spans else innermost(model_spans)
-    targets = candidates if candidates else ([root_span] if root_span else [])
+    traces = {}
+    for span in spans:
+        tid = span.get("traceId") or ""
+        if tid not in traces:
+            traces[tid] = []
+        traces[tid].append(span)
+
+    targets = []
+    candidate_spans = []
+
+    for trace_spans in traces.values():
+        trace_agent_spans = []
+        trace_model_spans = []
+        trace_root_span = None
+
+        for span in trace_spans:
+            attrs = attributes(span.get("attributes"))
+            op_name = attrs.get("gen_ai.operation.name")
+            model = attrs.get("gen_ai.request.model")
+            span_name = span.get("name", "")
+            if op_name == "invoke_agent" or span_name.startswith("agent:"):
+                trace_agent_spans.append(span)
+            elif model:
+                trace_model_spans.append(span)
+            if not trace_root_span and not span.get("parentSpanId"):
+                trace_root_span = span
+
+        candidates = innermost(trace_agent_spans) if trace_agent_spans else innermost(trace_model_spans)
+        trace_targets = candidates if candidates else ([trace_root_span] if trace_root_span else [])
+        targets.extend(trace_targets)
+
+        candidate_pool = (
+            trace_agent_spans
+            if trace_agent_spans
+            else (trace_model_spans if trace_model_spans else ([trace_root_span] if trace_root_span else []))
+        )
+        candidate_spans.extend(candidate_pool)
 
     metrics = {}
     metrics_path = path.with_name("metrics.json")
@@ -296,9 +314,9 @@ def build_payload(path, context):
         except Exception:
             metrics = {}
 
-    model_bearing = [s for s in (agent_spans or model_spans) if attributes(s.get("attributes")).get("gen_ai.request.model")]
+    model_bearing = [s for s in candidate_spans if attributes(s.get("attributes")).get("gen_ai.request.model")]
     # Use metrics only for a single agent; don't multiply whole-run totals across agents.
-    if len(targets) != 1 or len(model_bearing) > 1:
+    if len(targets) != 1 or len(traces) > 1 or len(model_bearing) > 1:
         metrics = {}
 
     output = []
