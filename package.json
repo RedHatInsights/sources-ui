@@ -25,7 +25,7 @@
     "@patternfly/react-tokens": "^6.7.0",
     "@project-kessel/react-kessel-access-check": "^0.5.2",
     "@redhat-cloud-services/frontend-components": "^7.13.0",
-    "@redhat-cloud-services/frontend-components-notifications": "^6.9.1",
+    "@redhat-cloud-services/frontend-components-notifications": "^6.12.4",
     "@redhat-cloud-services/frontend-components-utilities": "^7.4.0",
     "@scalprum/react-core": "^0.13.4",
     "@sentry/minimal": "6.19.7",
